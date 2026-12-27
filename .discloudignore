@@ -1,0 +1,29 @@
+# Enviado para a Discloud (raiz do repositório):
+# - /Dockerfile e /.dockerignore
+# - /discloud.config
+# - /go.mod, /go.sum, /cmd, /internal
+# - /data e /assets (sem icons/figma)
+
+# Pastas
+/.git
+/.vscode
+/.idea
+/discloud
+/bin
+/dist
+/assets/icons
+/assets/figma
+
+# Arquivos
+/.env.example
+/.gitignore
+/LICENCE
+/README.md
+
+# Extensões
+*.fig
+*.md
+*.zip
+*.exe
+*.test
+*.out

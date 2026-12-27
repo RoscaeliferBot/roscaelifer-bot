@@ -1,0 +1,15 @@
+.git
+.gitignore
+.vscode
+.idea
+.env.example
+bin
+dist
+assets/icons
+assets/figma
+*.fig
+*.md
+*.zip
+*.exe
+*.test
+*.out

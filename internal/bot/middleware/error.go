@@ -11,8 +11,8 @@ import (
 	"github.com/disgoorg/disgo/handler"
 	"github.com/disgoorg/disgo/rest"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/apperr"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 // Discord error code: "Interaction has already been acknowledged".

@@ -10,9 +10,9 @@ import (
 	"github.com/disgoorg/disgo/bot"
 	"github.com/disgoorg/disgo/events"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/services/automod"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
-	"github.com/nathancmiguel/Bangboo/internal/shared/safe"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/automod"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/safe"
 )
 
 func NewListener(appData *data.Data, automodSvc *automod.Service, logger *slog.Logger) bot.EventListener {

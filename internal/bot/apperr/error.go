@@ -7,7 +7,7 @@ import (
 
 	"github.com/disgoorg/disgo/discord"
 
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 // BotError represents an error whose message is safe to show directly to the user.

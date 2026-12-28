@@ -3,7 +3,7 @@ package data_test
 import (
 	"testing"
 
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 func TestLoad(t *testing.T) {

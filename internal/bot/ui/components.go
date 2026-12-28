@@ -3,8 +3,8 @@ package ui
 import (
 	"github.com/disgoorg/disgo/discord"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/apperr"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 func FabComponents(appData *data.Data) ([]discord.LayoutComponent, error) {

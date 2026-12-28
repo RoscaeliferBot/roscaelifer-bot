@@ -4,8 +4,8 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/ui"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/ui"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 var SocialDefinition = discord.SlashCommandCreate{

@@ -11,9 +11,9 @@ import (
 	"github.com/disgoorg/disgo/events"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/nathancmiguel/Bangboo/internal/cards/queue"
-	"github.com/nathancmiguel/Bangboo/internal/cards/render"
-	"github.com/nathancmiguel/Bangboo/internal/shared/safe"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/queue"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/render"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/safe"
 )
 
 func (a *App) listener() bot.EventListener {

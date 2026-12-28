@@ -13,10 +13,10 @@ import (
 	"github.com/disgoorg/omit"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/apperr"
-	"github.com/nathancmiguel/Bangboo/internal/bot/services/moderation"
-	"github.com/nathancmiguel/Bangboo/internal/bot/ui"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/moderation"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/ui"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 const (

@@ -1,5 +1,5 @@
 package commands
-
+/*
 import (
 	"bytes"
 	"context"
@@ -9,8 +9,8 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/apperr"
-	"github.com/nathancmiguel/Bangboo/internal/bot/services/global"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/global"
 )
 
 var CardTestDefinition = discord.SlashCommandCreate{
@@ -71,3 +71,4 @@ func CardTest(globalSvc *global.Service) handler.SlashCommandHandler {
 		return err
 	}
 }
+*/

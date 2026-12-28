@@ -1,5 +1,5 @@
 package global
-
+/*
 import (
 	"bytes"
 	"context"
@@ -217,3 +217,4 @@ func loadFontSource(path string) (*text.FontSource, error) {
 	}
 	return src, nil
 }
+*/

@@ -6,8 +6,8 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/apperr"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 // CanModerate returns true if the user is the guild owner, has Administrator,

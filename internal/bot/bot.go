@@ -12,14 +12,14 @@ import (
 	"github.com/disgoorg/disgo/gateway"
 	"github.com/disgoorg/disgo/handler"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot/commands"
-	"github.com/nathancmiguel/Bangboo/internal/bot/events"
-	"github.com/nathancmiguel/Bangboo/internal/bot/middleware"
-	"github.com/nathancmiguel/Bangboo/internal/bot/services/automod"
-	"github.com/nathancmiguel/Bangboo/internal/bot/ui"
-	"github.com/nathancmiguel/Bangboo/internal/shared/config"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
-	"github.com/nathancmiguel/Bangboo/internal/shared/ratelimit"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/commands"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/events"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/middleware"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/automod"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/ui"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
 )
 
 type Bot struct {

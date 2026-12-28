@@ -13,11 +13,11 @@ import (
 	"github.com/disgoorg/disgo/cache"
 	"github.com/disgoorg/disgo/gateway"
 
-	"github.com/nathancmiguel/Bangboo/internal/cards/queue"
-	"github.com/nathancmiguel/Bangboo/internal/cards/render"
-	"github.com/nathancmiguel/Bangboo/internal/shared/config"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
-	"github.com/nathancmiguel/Bangboo/internal/shared/ratelimit"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/queue"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/render"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
 )
 
 type App struct {

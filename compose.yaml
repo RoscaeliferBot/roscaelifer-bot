@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:latest
+    container_name: roscaelifer-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: roscaelifer
+      POSTGRES_PASSWORD: roscaelifer
+      POSTGRES_DB: roscaelifer
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: roscaelifer-pgadmin
+    restart: unless-stopped
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@roscaelifer.com
+      PGADMIN_DEFAULT_PASSWORD: roscaelifer
+    depends_on:
+      - db
+volumes:
+  pgdata:

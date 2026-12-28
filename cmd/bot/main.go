@@ -8,9 +8,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/nathancmiguel/Bangboo/internal/bot"
-	"github.com/nathancmiguel/Bangboo/internal/shared/config"
-	"github.com/nathancmiguel/Bangboo/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 )
 
 func main() {

@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"fmt"
+
 	"github.com/disgoorg/disgo/discord"
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
@@ -84,3 +86,79 @@ func SocialComponents(appData *data.Data, links model.Socials) ([]discord.Layout
 	container := discord.NewContainer(parts...).WithAccentColor(appData.Colors.Success)
 	return []discord.LayoutComponent{container}, nil
 }
+
+func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
+	emojiToStr := func(name string) string {
+		e, _ := appData.Emojis.Get(name)
+		return fmt.Sprintf("<:%s:%s>", e.Component().Name, e.Component().ID.String())
+	}
+	discord_emoji, _ := appData.Emojis.Get("icons_discord")
+	github_emoji, _ := appData.Emojis.Get("icons_github")
+	aboutContainer := discord.NewContainer(
+		// Header with title and thumbnail on the right
+		discord.NewSection(
+			discord.NewTextDisplay("# ✦ Roscaelifer\n-# CELESTIAL NEXUS  •  NEW ERIDU"),
+		).WithAccessory(
+			discord.NewThumbnail("https://raw.githubusercontent.com/RoscaeliferBot/roscaelifer-bot/refs/heads/main/assets/avatar/Roscaelifer.png"),
+		),
+
+		// Lore quote and subtitle
+		discord.NewTextDisplay("> *A secret floating city in the Minerva Storm Belt. Founded by **Lady Sunbringer** as a peaceful utopia of Bangboos, it is governed by five departments and exists to decipher the **Rosetta Data** of the Hollow Hive Lord.*"),
+		discord.NewTextDisplay("-# Inspired by the Zenless Zone Zero universe"),
+
+		discord.NewSmallSeparator(),
+
+		// Features list
+		discord.NewTextDisplay(
+			fmt.Sprintf("### %s What the bot does\n", emojiToStr("eg_bot")) +
+			fmt.Sprintf("%s **Member cards**\n", emojiToStr("eg_member")) +
+			"Join, leave, boost, and ban alerts with custom images\n" +
+			fmt.Sprintf("%s **Moderation**\n", emojiToStr("eg_modadmin")) +
+			"`/moderate` with server-defined roles and actions\n" +
+			fmt.Sprintf("%s **Automod**\n", emojiToStr("eg_video")) +
+			"Honeypot channel against compromised accounts and spam\n" +
+			fmt.Sprintf("%s **Community**\n", emojiToStr("eg_announcement")) +
+			"`/social` with server links",
+		),
+
+		discord.NewSmallSeparator(),
+
+		// Action buttons
+		discord.NewActionRow(
+			discord.NewLinkButton("Add to server", "https://discord.com?...").
+				WithEmoji(discord_emoji.Component()),
+			discord.NewLinkButton("Github", "https://github.com/RoscaeliferBot").
+				WithEmoji(github_emoji.Component()),
+		),
+	).WithAccentColor(appData.Colors.Green)
+	web_emoji, _ := appData.Emojis.Get("other_earth")
+	sunbringerContainer := discord.NewContainer(
+		// Header with creator info and thumbnail on the right
+		discord.NewSection(
+			discord.NewTextDisplay(fmt.Sprintf("-# %s WHO BUILT THE CITY\n## Sunbringer\nSoftware developer focused on efficient and scalable digital products.", emojiToStr("eg_star"))),
+		).WithAccessory(
+			discord.NewThumbnail("https://avatars.githubusercontent.com/u/29849613?s=400&u=cc33ce74a9010630b8e7128cc1e8439a9cf63379&v=4.png"),
+		),
+
+		discord.NewSmallSeparator(),
+
+		// Specialties
+		discord.NewTextDisplay(
+			"**Specialties**\n" +
+				"`Resilient APIs` `Data modeling` `High-performance graphics`",
+		),
+
+		discord.NewSmallSeparator(),
+
+		// Creator links
+		discord.NewActionRow(
+			discord.NewLinkButton("Portfolio", "https://nathanmiguel.discloud.dev/").
+				WithEmoji(web_emoji.Component()),
+			discord.NewLinkButton("Discord", "https://discord.gg/DBNATxA6Jx").
+				WithEmoji(discord_emoji.Component()),
+		),
+	).WithAccentColor(appData.Colors.Warning)
+
+	return []discord.LayoutComponent{aboutContainer, sunbringerContainer}, nil
+}
+

@@ -35,7 +35,7 @@ func New(cfg *config.API, db *gorm.DB, discordRest Discord, logger *slog.Logger,
 		oauth: oauth2.New(snowflake.ID(cfg.DiscordClientID), cfg.DiscordClientSecret,
 			append([]oauth2.ConfigOpt{oauth2.WithLogger(logger)}, oauthOpts...)...),
 	}
-
+	
 	router := chi.NewRouter()
 	router.Use(middleware.Recoverer)
 	// Refuses state-changing requests coming from other sites (CSRF).

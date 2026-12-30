@@ -19,6 +19,8 @@ type Discord interface {
 	GetGuild(guildID snowflake.ID, withCounts bool, opts ...rest.RequestOpt) (*discord.RestGuild, error)
 	GetMember(guildID, userID snowflake.ID, opts ...rest.RequestOpt) (*discord.Member, error)
 	GetChannel(channelID snowflake.ID, opts ...rest.RequestOpt) (discord.Channel, error)
+	GetCurrentApplication(opts ...rest.RequestOpt) (*discord.Application, error)
+	GetGlobalCommands(applicationID snowflake.ID, withLocalizations bool, opts ...rest.RequestOpt) ([]discord.ApplicationCommand, error)
 }
 
 type GuildPath struct {

@@ -39,7 +39,7 @@ func main() {
 			Timeout:   10 * time.Second,
 			Transport: ratelimit.NewTransport(http.DefaultTransport, cfg.APIRESTRPS, 3, logger),
 		})))
-
+	
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           api.New(cfg, db, discordClient, logger),

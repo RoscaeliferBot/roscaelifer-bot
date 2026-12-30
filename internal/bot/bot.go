@@ -42,6 +42,7 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 	r.SlashCommand("/profile", commands.Profile(appData))
 	r.SlashCommand("/fab", commands.Fab(appData))
 	r.SlashCommand("/social", commands.Social(appData, store))
+	r.SlashCommand("/sunbringer", commands.Sunbringer(appData))
 	r.SlashCommand("/moderate", mod.HandleCommand)
 
 	// Modal submissions
@@ -55,6 +56,7 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 		commands.ProfileDefinition,
 		commands.FabDefinition,
 		commands.SocialDefinition,
+		commands.SunBringerDefinition,
 		commands.ModerateDefinition,
 	}
 

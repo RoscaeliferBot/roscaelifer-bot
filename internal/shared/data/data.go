@@ -8,11 +8,9 @@ import (
 )
 
 type Data struct {
-	Colors  Colors
-	Emojis  Emojis
-	Guild   Guild
-	Fab     Fab
-	Socials Socials
+	Colors Colors
+	Emojis Emojis
+	Fab    Fab
 }
 
 func Load(dir string) (*Data, error) {
@@ -26,27 +24,15 @@ func Load(dir string) (*Data, error) {
 		return nil, err
 	}
 
-	guild, err := loadJSON[Guild](filepath.Join(dir, "guild.json"))
-	if err != nil {
-		return nil, err
-	}
-
 	fab, err := loadJSON[Fab](filepath.Join(dir, "fab.json"))
 	if err != nil {
 		return nil, err
 	}
 
-	socialsFile, err := loadJSON[socialsFile](filepath.Join(dir, "social.json"))
-	if err != nil {
-		return nil, err
-	}
-
 	return &Data{
-		Colors:  colors,
-		Emojis:  emojis,
-		Guild:   guild,
-		Fab:     fab,
-		Socials: socialsFile.Socials,
+		Colors: colors,
+		Emojis: emojis,
+		Fab:    fab,
 	}, nil
 }
 

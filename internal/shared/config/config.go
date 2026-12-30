@@ -11,7 +11,8 @@ import (
 )
 
 type Config struct {
-	BotToken string `env:"BOT_TOKEN,notEmpty"`
+	BotToken    string `env:"BOT_TOKEN,notEmpty"`
+	DatabaseURL string `env:"DATABASE_URL,notEmpty"`
 
 	// Requests per second for each service. Discord allows 50 per bot.
 	BotRESTRPS   int `env:"BOT_REST_RPS" envDefault:"30"`

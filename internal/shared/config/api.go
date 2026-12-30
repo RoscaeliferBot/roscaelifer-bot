@@ -11,11 +11,13 @@ import (
 	"github.com/joho/godotenv"
 )
 
-// API is the configuration of cmd/api. It does not need the bot token.
+// API is the configuration of cmd/api.
 type API struct {
 	Addr        string `env:"API_ADDR" envDefault:":8080"`
 	Environment string `env:"APP_ENV" envDefault:"development"`
 	DatabaseURL string `env:"DATABASE_URL,notEmpty"`
+	BotToken    string `env:"BOT_TOKEN,notEmpty"`
+	APIRESTRPS  int    `env:"API_REST_RPS" envDefault:"5"`
 
 	DiscordClientID     uint64 `env:"DISCORD_CLIENT_ID,required"`
 	DiscordClientSecret string `env:"DISCORD_CLIENT_SECRET,notEmpty"`

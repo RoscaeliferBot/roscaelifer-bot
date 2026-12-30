@@ -4,8 +4,10 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
 
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/ui"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 var SocialDefinition = discord.SlashCommandCreate{
@@ -14,11 +16,17 @@ var SocialDefinition = discord.SlashCommandCreate{
 	DescriptionLocalizations: map[discord.Locale]string{
 		discord.LocalePortugueseBR: "Redes sociais",
 	},
+	Contexts: []discord.InteractionContextType{
+		discord.InteractionContextTypeGuild,
+	},
 }
 
-func Social(appData *data.Data) handler.SlashCommandHandler {
+func Social(appData *data.Data, store settings.Reader) handler.SlashCommandHandler {
 	return func(_ discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
-		components, err := ui.SocialComponents(appData)
+		if e.GuildID() == nil {
+			return apperr.New("This command can only be used in a server.")
+		}
+		components, err := ui.SocialComponents(appData, store.Get(*e.GuildID()).Socials)
 		if err != nil {
 			return err
 		}

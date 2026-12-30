@@ -12,19 +12,20 @@ import (
 
 // These routes do not touch the database.
 func TestRoutesWithoutDatabase(t *testing.T) {
-	h := New(&config.API{DiscordClientID: 1, DiscordClientSecret: "x"}, nil, slog.New(slog.DiscardHandler))
+	h := New(&config.API{DiscordClientID: 1, DiscordClientSecret: "x"}, nil, nil, slog.New(slog.DiscardHandler))
 
 	for path, want := range map[string]int{
-		"/hello/ana?lang=en&times=2": http.StatusOK,
-		"/hello/a":                   http.StatusUnprocessableEntity,
-		"/hello/ana?times=9":         http.StatusUnprocessableEntity,
-		"/me":                        http.StatusUnauthorized,
-		"/notes":                     http.StatusUnauthorized,
-		"/docs":                      http.StatusOK,
-		"/swagger":                   http.StatusOK,
-		"/openapi.json":              http.StatusOK,
-		"/openapi.yaml":              http.StatusOK,
-		"/auth/discord/login":        http.StatusFound,
+		"/hello/ana?lang=en&times=2":         http.StatusOK,
+		"/hello/a":                           http.StatusUnprocessableEntity,
+		"/hello/ana?times=9":                 http.StatusUnprocessableEntity,
+		"/me":                                http.StatusUnauthorized,
+		"/notes":                             http.StatusUnauthorized,
+		"/guilds/12345678901234567/settings": http.StatusUnauthorized,
+		"/docs":                              http.StatusOK,
+		"/swagger":                           http.StatusOK,
+		"/openapi.json":                      http.StatusOK,
+		"/openapi.yaml":                      http.StatusOK,
+		"/auth/discord/login":                http.StatusFound,
 	} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
@@ -39,7 +40,7 @@ func TestDocsDisabledInProduction(t *testing.T) {
 		Environment:         "production",
 		DiscordClientID:     1,
 		DiscordClientSecret: "x",
-	}, nil, slog.New(slog.DiscardHandler))
+	}, nil, nil, slog.New(slog.DiscardHandler))
 
 	for _, path := range []string{
 		"/docs",

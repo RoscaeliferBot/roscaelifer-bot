@@ -20,6 +20,7 @@ import (
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 type Bot struct {
@@ -30,9 +31,9 @@ type Bot struct {
 	commands []discord.ApplicationCommandCreate
 }
 
-func New(cfg *config.Config, appData *data.Data, logger *slog.Logger) (*Bot, error) {
-	automodSvc := automod.NewService(appData, logger)
-	mod := commands.NewModeration(appData)
+func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *slog.Logger) (*Bot, error) {
+	automodSvc := automod.NewService(appData, store, logger)
+	mod := commands.NewModeration(appData, store)
 
 	r := handler.New()
 	r.Use(middleware.InteractionError(appData, logger))
@@ -40,7 +41,7 @@ func New(cfg *config.Config, appData *data.Data, logger *slog.Logger) (*Bot, err
 	// Slash commands
 	r.SlashCommand("/profile", commands.Profile(appData))
 	r.SlashCommand("/fab", commands.Fab(appData))
-	r.SlashCommand("/social", commands.Social(appData))
+	r.SlashCommand("/social", commands.Social(appData, store))
 	r.SlashCommand("/moderate", mod.HandleCommand)
 
 	// Modal submissions
@@ -57,7 +58,7 @@ func New(cfg *config.Config, appData *data.Data, logger *slog.Logger) (*Bot, err
 		commands.ModerateDefinition,
 	}
 
-	eventListener := events.NewListener(appData, automodSvc, logger)
+	eventListener := events.NewListener(store, automodSvc, logger)
 
 	client, err := disgo.New(cfg.BotToken,
 		bot.WithLogger(logger),

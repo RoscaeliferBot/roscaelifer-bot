@@ -18,18 +18,20 @@ import (
 )
 
 type server struct {
-	cfg    *config.API
-	db     *gorm.DB
-	oauth  *oauth2.Client
-	logger *slog.Logger
+	cfg     *config.API
+	db      *gorm.DB
+	discord Discord
+	oauth   *oauth2.Client
+	logger  *slog.Logger
 }
 
 // New builds the HTTP handler. oauthOpts lets tests replace Discord.
-func New(cfg *config.API, db *gorm.DB, logger *slog.Logger, oauthOpts ...oauth2.ConfigOpt) http.Handler {
+func New(cfg *config.API, db *gorm.DB, discordRest Discord, logger *slog.Logger, oauthOpts ...oauth2.ConfigOpt) http.Handler {
 	s := &server{
-		cfg:    cfg,
-		db:     db,
-		logger: logger,
+		cfg:     cfg,
+		db:      db,
+		discord: discordRest,
+		logger:  logger,
 		oauth: oauth2.New(snowflake.ID(cfg.DiscordClientID), cfg.DiscordClientSecret,
 			append([]oauth2.ConfigOpt{oauth2.WithLogger(logger)}, oauthOpts...)...),
 	}
@@ -59,6 +61,7 @@ func New(cfg *config.API, db *gorm.DB, logger *slog.Logger, oauthOpts ...oauth2.
 	s.registerAuth(api)
 	s.registerUsers(api)
 	s.registerNotes(api)
+	s.registerSettings(api)
 	return router
 }
 

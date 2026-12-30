@@ -10,9 +10,12 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/disgoorg/disgo/rest"
+
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/api"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/database"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
 )
 
 func main() {
@@ -30,9 +33,16 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Bot token used only over REST, to check permissions and validate IDs.
+	discordClient := rest.New(rest.NewClient(cfg.BotToken,
+		rest.WithHTTPClient(&http.Client{
+			Timeout:   10 * time.Second,
+			Transport: ratelimit.NewTransport(http.DefaultTransport, cfg.APIRESTRPS, 3, logger),
+		})))
+
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           api.New(cfg, db, logger),
+		Handler:           api.New(cfg, db, discordClient, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,

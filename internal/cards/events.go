@@ -14,6 +14,7 @@ import (
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/queue"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/render"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/safe"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 func (a *App) listener() bot.EventListener {
@@ -36,8 +37,9 @@ func (a *App) listener() bot.EventListener {
 		}),
 
 		OnGuildMemberUpdate: safe.EventHandler(a.logger, "guild_member_update", func(e *events.GuildMemberUpdate) error {
-			boosterRole := a.data.Guild.Roles.Boosters
-			if e.Member.User.Bot || e.Member.PremiumSince == nil || slices.Contains(e.Member.RoleIDs, boosterRole) {
+			config := a.settings.Get(e.GuildID)
+			boosterRole := settings.ID(config.BoosterRoleID)
+			if boosterRole == 0 || e.Member.User.Bot || e.Member.PremiumSince == nil || slices.Contains(e.Member.RoleIDs, boosterRole) {
 				return nil
 			}
 			// The role is granted right away: it must not be lost if the card is dropped.
@@ -46,7 +48,7 @@ func (a *App) listener() bot.EventListener {
 			}
 			return a.enqueue(cardJob{
 				guildID:   e.GuildID,
-				channelID: a.data.Guild.Channels.Announcement,
+				channelID: settings.ID(config.AnnouncementChannelID),
 				user:      e.Member.User,
 				event:     render.EventBoost,
 			})

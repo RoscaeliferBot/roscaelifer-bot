@@ -11,6 +11,8 @@ import (
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/database"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 func main() {
@@ -24,13 +26,20 @@ func main() {
 		os.Exit(1)
 	}
 
+	db, err := database.Open(cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("failed to open database", slog.Any("error", err))
+		os.Exit(1)
+	}
+	store := settings.NewStore(db, logger)
+
 	appData, err := data.Load("data")
 	if err != nil {
 		logger.Error("failed to load data files", slog.Any("error", err))
 		os.Exit(1)
 	}
 
-	b, err := bot.New(cfg, appData, logger)
+	b, err := bot.New(cfg, appData, store, logger)
 	if err != nil {
 		logger.Error("failed to initialize bot", slog.Any("error", err))
 		os.Exit(1)

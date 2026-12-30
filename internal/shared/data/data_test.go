@@ -48,17 +48,7 @@ func TestLoad(t *testing.T) {
 		t.Errorf("unexpected ComponentEmoji: %+v", comp)
 	}
 
-	if d.Guild.Channels.Announcement == 0 || d.Guild.Channels.Mousetrap == 0 {
-		t.Errorf("expected guild channels to be parsed: %+v", d.Guild.Channels)
-	}
-	if d.Guild.Roles.Kernel == 0 || d.Guild.Roles.Stf == 0 || d.Guild.Roles.Boosters == 0 || d.Guild.Roles.Apps == 0 {
-		t.Errorf("expected guild roles to be parsed: %+v", d.Guild.Roles)
-	}
-
 	if len(d.Fab) < 2 {
 		t.Errorf("expected at least 2 fab products, got %d", len(d.Fab))
-	}
-	if d.Socials.GitHub == "" || d.Socials.Fab == "" {
-		t.Errorf("expected socials to be populated: %+v", d.Socials)
 	}
 }

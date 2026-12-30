@@ -16,25 +16,25 @@ import (
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/queue"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/render"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 type App struct {
 	client   *bot.Client
 	renderer *render.Service
 	queue    *queue.Queue
-	data     *data.Data
+	settings settings.Reader
 	logger   *slog.Logger
 }
 
-func New(cfg *config.Config, appData *data.Data, logger *slog.Logger) (*App, error) {
+func New(cfg *config.Config, store settings.Reader, logger *slog.Logger) (*App, error) {
 	renderer, err := render.NewService("assets", logger)
 	if err != nil {
 		return nil, fmt.Errorf("initialize card renderer: %w", err)
 	}
 
-	a := &App{renderer: renderer, data: appData, logger: logger}
+	a := &App{renderer: renderer, settings: store, logger: logger}
 
 	a.client, err = disgo.New(cfg.BotToken,
 		bot.WithLogger(logger),

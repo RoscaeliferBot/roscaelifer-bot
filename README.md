@@ -71,3 +71,39 @@ As variáveis de ambiente são passadas na execução; o `.env` não vai na imag
 
 ### Testes
     go test ./internal/api
+
+## Configuração por servidor
+
+Fica na tabela `guild_settings` e só o **dono** e **administradores** alteram. O `bot` e o `cards` guardam em cache por 30 s.
+
+Padrão de um servidor novo: só o dono usa o `/moderate`, a ratoeira fica desligada, sem cargo de booster e sem links.
+
+| Rota | O quê |
+|---|---|
+| `GET /guilds/{guild_id}/settings` | tudo |
+| `PUT .../settings/moderation` | cargos e ações do `/moderate` |
+| `PUT .../settings/automod` | ratoeira (mousetrap) |
+| `PUT .../settings/general` | canal de anúncios e cargo de booster |
+| `PUT .../settings/socials` | links do `/social` |
+
+Cada `PUT` substitui a seção inteira. Entre antes em `/auth/discord/login`.
+
+### Valores que estavam nos JSON antigos
+`PUT .../moderation`
+```json
+{"role_ids": ["1254151838287138887", "1254154469428691035"], "actions": ["delete_message", "timeout", "kick", "ban", "unban"]}
+```
+`PUT .../general`
+```json
+{"announcement_channel_id": "1273056464705032304", "booster_role_id": "1370417775465467924"}
+```
+`PUT .../automod`
+```json
+{"mousetrap_enabled": true, "mousetrap_channel_id": "1463941250464878735", "long_member_days": 7}
+```
+`PUT .../socials`
+```json
+{"portfolio": "https://nathanmiguel.discloud.dev/", "youtube": "https://www.youtube.com/@NathanMiguel1", "instagram": "https://www.instagram.com/nathan_cmiguel/", "github": "https://github.com/nathancmiguel", "x": "https://x.com/nathancmig", "fab": "https://www.fab.com/sellers/Nathan%20Miguel"}
+```
+
+`bot`, `cards` e `api` agora exigem `DATABASE_URL`; a `api` também exige `BOT_TOKEN`.

@@ -5,6 +5,7 @@ import (
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
 )
 
 func FabComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
@@ -43,39 +44,43 @@ func FabComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 	return []discord.LayoutComponent{container}, nil
 }
 
-func SocialComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
-	links := appData.Socials
-	if links.Portfolio == "" || links.YouTube == "" || links.Instagram == "" || links.GitHub == "" || links.X == "" || links.Fab == "" {
-		return nil, apperr.New("Social links configuration is incomplete.")
+// SocialComponents shows only the links the server has configured.
+func SocialComponents(appData *data.Data, links model.Socials) ([]discord.LayoutComponent, error) {
+	button := func(row []discord.ActionRowSubComponent, label, url, emojiName string) []discord.ActionRowSubComponent {
+		if url == "" {
+			return row
+		}
+		emoji, _ := appData.Emojis.Get(emojiName)
+		return append(row, discord.NewLinkButton(label, url).WithEmoji(emoji.Component()))
 	}
 
-	pEmoji, _ := appData.Emojis.Get("icons_p")
-	ytEmoji, _ := appData.Emojis.Get("icons_youtube")
-	igEmoji, _ := appData.Emojis.Get("icons_instagram")
-	ghEmoji, _ := appData.Emojis.Get("icons_github")
-	xEmoji, _ := appData.Emojis.Get("icons_x")
-	fEmoji, _ := appData.Emojis.Get("icons_f")
+	var social, store []discord.ActionRowSubComponent
+	social = button(social, "Portfolio", links.Portfolio, "icons_p")
+	social = button(social, "Youtube", links.YouTube, "icons_youtube")
+	social = button(social, "Instagram", links.Instagram, "icons_instagram")
+	social = button(social, "Github", links.GitHub, "icons_github")
+	social = button(social, "X/Twitter", links.X, "icons_x")
+	store = button(store, "Fab", links.Fab, "icons_f")
 
-	socialRow := discord.NewActionRow(
-		discord.NewLinkButton("Portfolio", links.Portfolio).WithEmoji(pEmoji.Component()),
-		discord.NewLinkButton("Youtube", links.YouTube).WithEmoji(ytEmoji.Component()),
-		discord.NewLinkButton("Instagram", links.Instagram).WithEmoji(igEmoji.Component()),
-		discord.NewLinkButton("Github", links.GitHub).WithEmoji(ghEmoji.Component()),
-		discord.NewLinkButton("X/Twitter", links.X).WithEmoji(xEmoji.Component()),
-	)
+	var parts []discord.ContainerSubComponent
+	if len(social) > 0 {
+		parts = append(parts,
+			discord.NewTextDisplay("## FOLLOW ME ON SOCIAL MEDIA"),
+			discord.NewSmallSeparator(),
+			discord.NewActionRow(social...))
+	}
+	if len(store) > 0 {
+		if len(parts) > 0 {
+			parts = append(parts, discord.NewLargeSeparator().WithDivider(true))
+		}
+		parts = append(parts,
+			discord.NewTextDisplay("## VISIT MY FAB STORE"),
+			discord.NewActionRow(store...))
+	}
+	if len(parts) == 0 {
+		return nil, apperr.New("No social links configured in this server.")
+	}
 
-	fabRow := discord.NewActionRow(
-		discord.NewLinkButton("Fab", links.Fab).WithEmoji(fEmoji.Component()),
-	)
-
-	container := discord.NewContainer(
-		discord.NewTextDisplay("## FOLLOW ME ON SOCIAL MEDIA"),
-		discord.NewSmallSeparator(),
-		socialRow,
-		discord.NewLargeSeparator().WithDivider(true),
-		discord.NewTextDisplay("## VISIT MY FAB STORE"),
-		fabRow,
-	).WithAccentColor(appData.Colors.Success)
-
+	container := discord.NewContainer(parts...).WithAccentColor(appData.Colors.Success)
 	return []discord.LayoutComponent{container}, nil
 }

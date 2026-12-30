@@ -2,6 +2,7 @@ package commands
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/moderation"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/ui"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 const (
@@ -85,14 +87,15 @@ var ModerateDefinition = discord.SlashCommandCreate{
 }
 
 type Moderation struct {
-	data *data.Data
+	data     *data.Data
+	settings settings.Reader
 }
 
-func NewModeration(appData *data.Data) *Moderation {
-	return &Moderation{data: appData}
+func NewModeration(appData *data.Data, store settings.Reader) *Moderation {
+	return &Moderation{data: appData, settings: store}
 }
 
-func (m *Moderation) ensureAuthorized(client *bot.Client, guildID *snowflake.ID, member *discord.ResolvedMember) (snowflake.ID, snowflake.ID, error) {
+func (m *Moderation) ensureAuthorized(client *bot.Client, guildID *snowflake.ID, member *discord.ResolvedMember, action string) (snowflake.ID, snowflake.ID, error) {
 	if guildID == nil {
 		return 0, 0, apperr.New("This command can only be used in a server.")
 	}
@@ -102,19 +105,24 @@ func (m *Moderation) ensureAuthorized(client *bot.Client, guildID *snowflake.ID,
 		return 0, 0, apperr.New("Could not retrieve guild information.")
 	}
 
-	if err := moderation.EnsureCanModerate(guild.OwnerID, member, m.data.Guild.Roles); err != nil {
+	config := m.settings.Get(*guildID)
+	if err := moderation.EnsureCanModerate(guild.OwnerID, member, config.ModeratorRoleIDs); err != nil {
 		return 0, 0, err
+	}
+	// Checked again on modal submit: the settings may have changed meanwhile.
+	if slices.Contains(config.DisabledActions, action) {
+		return 0, 0, apperr.New("This action is disabled in this server.")
 	}
 	return *guildID, guild.OwnerID, nil
 }
 
 func (m *Moderation) HandleCommand(cmdData discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
-	guildID, _, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member())
+	action := cmdData.String("action")
+	guildID, _, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member(), action)
 	if err != nil {
 		return err
 	}
 
-	action := cmdData.String("action")
 	switch action {
 	case "delete_message":
 		return e.Modal(ui.DeleteMessageModal())
@@ -142,7 +150,7 @@ func (m *Moderation) HandleCommand(cmdData discord.SlashCommandInteractionData, 
 }
 
 func (m *Moderation) HandleDeleteMessageModal(e *handler.ModalEvent) error {
-	if _, _, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member()); err != nil {
+	if _, _, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member(), "delete_message"); err != nil {
 		return err
 	}
 
@@ -214,7 +222,7 @@ func (m *Moderation) HandleDeleteMessageModal(e *handler.ModalEvent) error {
 }
 
 func (m *Moderation) HandleTimeoutModal(e *handler.ModalEvent) error {
-	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member())
+	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member(), "timeout")
 	if err != nil {
 		return err
 	}
@@ -254,7 +262,7 @@ func (m *Moderation) HandleTimeoutModal(e *handler.ModalEvent) error {
 }
 
 func (m *Moderation) HandleKickModal(e *handler.ModalEvent) error {
-	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member())
+	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member(), "kick")
 	if err != nil {
 		return err
 	}
@@ -283,7 +291,7 @@ func (m *Moderation) HandleKickModal(e *handler.ModalEvent) error {
 }
 
 func (m *Moderation) HandleBanModal(e *handler.ModalEvent) error {
-	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member())
+	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member(), "ban")
 	if err != nil {
 		return err
 	}
@@ -312,7 +320,7 @@ func (m *Moderation) HandleBanModal(e *handler.ModalEvent) error {
 }
 
 func (m *Moderation) HandleUnbanModal(e *handler.ModalEvent) error {
-	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member())
+	guildID, ownerID, err := m.ensureAuthorized(e.Client(), e.GuildID(), e.Member(), "unban")
 	if err != nil {
 		return err
 	}

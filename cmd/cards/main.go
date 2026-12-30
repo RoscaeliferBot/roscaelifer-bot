@@ -10,7 +10,8 @@ import (
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/database"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 func main() {
@@ -24,13 +25,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	appData, err := data.Load("data")
+	db, err := database.Open(cfg.DatabaseURL)
 	if err != nil {
-		logger.Error("failed to load data files", slog.Any("error", err))
+		logger.Error("failed to open database", slog.Any("error", err))
 		os.Exit(1)
 	}
+	store := settings.NewStore(db, logger)
 
-	app, err := cards.New(cfg, appData, logger)
+	app, err := cards.New(cfg, store, logger)
 	if err != nil {
 		logger.Error("failed to initialize cards service", slog.Any("error", err))
 		os.Exit(1)

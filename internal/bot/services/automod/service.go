@@ -11,11 +11,11 @@ import (
 	"github.com/disgoorg/snowflake/v2"
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
 )
 
 const (
 	deletedMessageWindow = 7 * 24 * time.Hour
-	longTimeMemberAge    = 7 * 24 * time.Hour
 	auditLogReason       = "Captured by mousetrap."
 	hackedAccountDM      = "Hello! Bangboo has identified that your account sent a series of suspicious messages on the server's channels. " +
 		"As you are a long-time member of the server, your ban has been automatically removed since your account was likely hacked. " +
@@ -23,14 +23,16 @@ const (
 )
 
 type Service struct {
-	data   *data.Data
-	logger *slog.Logger
+	data     *data.Data
+	settings settings.Reader
+	logger   *slog.Logger
 }
 
-func NewService(appData *data.Data, logger *slog.Logger) *Service {
+func NewService(appData *data.Data, store settings.Reader, logger *slog.Logger) *Service {
 	return &Service{
-		data:   appData,
-		logger: logger,
+		data:     appData,
+		settings: store,
+		logger:   logger,
 	}
 }
 
@@ -43,7 +45,8 @@ func (s *Service) Mousetrap(e *events.MessageCreate) {
 	}
 
 	guildID := *e.GuildID
-	if e.Message.ChannelID != s.data.Guild.Channels.Mousetrap {
+	config := s.settings.Get(guildID)
+	if !config.MousetrapEnabled || e.Message.ChannelID != settings.ID(config.MousetrapChannelID) {
 		return
 	}
 
@@ -55,7 +58,7 @@ func (s *Service) Mousetrap(e *events.MessageCreate) {
 		return
 	}
 
-	longTimeMember := isLongTimeMember(e.Message.Member)
+	longTimeMember := isLongTimeMember(e.Message.Member, config.LongMemberDays)
 
 	// Send DM before banning so the bot still shares a guild with the user.
 	if longTimeMember {
@@ -96,11 +99,11 @@ func (s *Service) Mousetrap(e *events.MessageCreate) {
 	)
 }
 
-func isLongTimeMember(member *discord.Member) bool {
+func isLongTimeMember(member *discord.Member, days int) bool {
 	if member == nil || member.JoinedAt == nil {
 		return false
 	}
-	return time.Since(*member.JoinedAt) > longTimeMemberAge
+	return time.Since(*member.JoinedAt) > time.Duration(days)*24*time.Hour
 }
 
 func (s *Service) trySendDM(client *bot.Client, userID snowflake.ID) {

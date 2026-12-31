@@ -21,8 +21,8 @@ func FabComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 		return nil, apperr.New("Fab configuration for 'internet_protocol' is incomplete.")
 	}
 
-	fEmoji, _ := appData.Emojis.Get("icons_f")
-	dEmoji, _ := appData.Emojis.Get("icons_d")
+	fEmoji := appData.Emojis.Static.IconsF
+	dEmoji := appData.Emojis.Static.IconsD
 
 	engineRow := discord.NewActionRow(
 		discord.NewLinkButton("Engine User Settings", engine.ProductURL).WithEmoji(fEmoji.Component()),
@@ -88,12 +88,6 @@ func SocialComponents(appData *data.Data, links model.Socials) ([]discord.Layout
 }
 
 func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
-	emojiToStr := func(name string) string {
-		e, _ := appData.Emojis.Get(name)
-		return fmt.Sprintf("<:%s:%s>", e.Component().Name, e.Component().ID.String())
-	}
-	discord_emoji, _ := appData.Emojis.Get("icons_discord")
-	github_emoji, _ := appData.Emojis.Get("icons_github")
 	aboutContainer := discord.NewContainer(
 		// Header with title and thumbnail on the right
 		discord.NewSection(
@@ -110,14 +104,14 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 
 		// Features list
 		discord.NewTextDisplay(
-			fmt.Sprintf("### %s What the bot does\n", emojiToStr("eg_bot")) +
-			fmt.Sprintf("%s **Member cards**\n", emojiToStr("eg_member")) +
+			fmt.Sprintf("### %s What the bot does\n", appData.Emojis.Static.EgBot.String()) +
+			fmt.Sprintf("%s **Member cards**\n", appData.Emojis.Static.EgMember.String()) +
 			"Join, leave, boost, and ban alerts with custom images\n" +
-			fmt.Sprintf("%s **Moderation**\n", emojiToStr("eg_modadmin")) +
+			fmt.Sprintf("%s **Moderation**\n", appData.Emojis.Static.EgModadmin.String()) +
 			"`/moderate` with server-defined roles and actions\n" +
-			fmt.Sprintf("%s **Automod**\n", emojiToStr("eg_video")) +
+			fmt.Sprintf("%s **Automod**\n", appData.Emojis.Static.EgVideo.String()) +
 			"Honeypot channel against compromised accounts and spam\n" +
-			fmt.Sprintf("%s **Community**\n", emojiToStr("eg_announcement")) +
+			fmt.Sprintf("%s **Community**\n", appData.Emojis.Static.EgAnnouncement.String()) +
 			"`/social` with server links",
 		),
 
@@ -126,16 +120,16 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 		// Action buttons
 		discord.NewActionRow(
 			discord.NewLinkButton("Add to server", "https://discord.com?...").
-				WithEmoji(discord_emoji.Component()),
+				WithEmoji(appData.Emojis.Static.IconsDiscord.Component()),
 			discord.NewLinkButton("Github", "https://github.com/RoscaeliferBot").
-				WithEmoji(github_emoji.Component()),
+				WithEmoji(appData.Emojis.Static.IconsGithub.Component()),
 		),
 	).WithAccentColor(appData.Colors.Green)
-	web_emoji, _ := appData.Emojis.Get("other_earth")
+	
 	sunbringerContainer := discord.NewContainer(
 		// Header with creator info and thumbnail on the right
 		discord.NewSection(
-			discord.NewTextDisplay(fmt.Sprintf("-# %s WHO BUILT THE CITY\n## Sunbringer\nSoftware developer focused on efficient and scalable digital products.", emojiToStr("eg_star"))),
+			discord.NewTextDisplay(fmt.Sprintf("-# %s WHO BUILT THE CITY\n## Sunbringer\nSoftware developer focused on efficient and scalable digital products.", appData.Emojis.Static.EgStar.String())),
 		).WithAccessory(
 			discord.NewThumbnail("https://avatars.githubusercontent.com/u/29849613?s=400&u=cc33ce74a9010630b8e7128cc1e8439a9cf63379&v=4.png"),
 		),
@@ -153,9 +147,9 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 		// Creator links
 		discord.NewActionRow(
 			discord.NewLinkButton("Portfolio", "https://nathanmiguel.discloud.dev/").
-				WithEmoji(web_emoji.Component()),
+				WithEmoji(appData.Emojis.Static.OtherEarth.Component()),
 			discord.NewLinkButton("Discord", "https://discord.gg/DBNATxA6Jx").
-				WithEmoji(discord_emoji.Component()),
+				WithEmoji(appData.Emojis.Static.IconsDiscord.Component()),
 		),
 	).WithAccentColor(appData.Colors.Warning)
 

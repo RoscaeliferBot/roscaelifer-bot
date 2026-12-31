@@ -9,7 +9,7 @@ import (
 )
 
 var SunBringerDefinition = discord.SlashCommandCreate{
-	Name:        "sunbringer",
+	Name: "sunbringer",
 	NameLocalizations: map[discord.Locale]string{
 		discord.LocalePortugueseBR: "alvorada",
 	},

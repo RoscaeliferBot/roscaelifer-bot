@@ -60,8 +60,7 @@ func New(cfg *config.API, db *gorm.DB, discordRest Discord, logger *slog.Logger,
 	s.registerPublic(api)
 	s.registerAuth(api)
 	s.registerUsers(api)
-	s.registerNotes(api)
-	s.registerSettings(api)
+	s.registerEssentials(api)
 	return router
 }
 

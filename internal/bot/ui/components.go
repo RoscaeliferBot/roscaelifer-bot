@@ -46,8 +46,7 @@ func FabComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 	return []discord.LayoutComponent{container}, nil
 }
 
-// SocialComponents shows only the links the server has configured.
-func SocialComponents(appData *data.Data, links model.Socials) ([]discord.LayoutComponent, error) {
+func socialButtons(appData *data.Data, links model.Socials) (social, store []discord.ActionRowSubComponent) {
 	button := func(row []discord.ActionRowSubComponent, label, url, emojiName string) []discord.ActionRowSubComponent {
 		if url == "" {
 			return row
@@ -56,28 +55,43 @@ func SocialComponents(appData *data.Data, links model.Socials) ([]discord.Layout
 		return append(row, discord.NewLinkButton(label, url).WithEmoji(emoji.Component()))
 	}
 
-	var social, store []discord.ActionRowSubComponent
-	social = button(social, "Portfolio", links.Portfolio, "icons_p")
+	social = button(social, "Website", links.Website, "icons_p")
+	social = button(social, "Discord", links.Discord, "icons_discord")
 	social = button(social, "Youtube", links.YouTube, "icons_youtube")
 	social = button(social, "Instagram", links.Instagram, "icons_instagram")
 	social = button(social, "Github", links.GitHub, "icons_github")
 	social = button(social, "X/Twitter", links.X, "icons_x")
 	store = button(store, "Fab", links.Fab, "icons_f")
+	return social, store
+}
+
+// appendActionRows splits buttons into Discord ActionRows of at most 5 items each.
+func appendActionRows(parts []discord.ContainerSubComponent, buttons []discord.ActionRowSubComponent) []discord.ContainerSubComponent {
+	for i := 0; i < len(buttons); i += 5 {
+		end := min(i+5, len(buttons))
+		parts = append(parts, discord.NewActionRow(buttons[i:end]...))
+	}
+	return parts
+}
+
+// SocialComponents shows only the links the server has configured.
+func SocialComponents(appData *data.Data, links model.Socials) ([]discord.LayoutComponent, error) {
+	social, store := socialButtons(appData, links)
 
 	var parts []discord.ContainerSubComponent
 	if len(social) > 0 {
 		parts = append(parts,
 			discord.NewTextDisplay("## FOLLOW ME ON SOCIAL MEDIA"),
 			discord.NewSmallSeparator(),
-			discord.NewActionRow(social...))
+		)
+		parts = appendActionRows(parts, social)
 	}
 	if len(store) > 0 {
 		if len(parts) > 0 {
 			parts = append(parts, discord.NewLargeSeparator().WithDivider(true))
 		}
-		parts = append(parts,
-			discord.NewTextDisplay("## VISIT MY FAB STORE"),
-			discord.NewActionRow(store...))
+		parts = append(parts, discord.NewTextDisplay("## VISIT MY FAB STORE"))
+		parts = appendActionRows(parts, store)
 	}
 	if len(parts) == 0 {
 		return nil, apperr.New("No social links configured in this server.")
@@ -85,6 +99,76 @@ func SocialComponents(appData *data.Data, links model.Socials) ([]discord.Layout
 
 	container := discord.NewContainer(parts...).WithAccentColor(appData.Colors.Success)
 	return []discord.LayoutComponent{container}, nil
+}
+
+// appendAboutBody appends description and social/store buttons to a Component V2 container.
+func appendAboutBody(parts []discord.ContainerSubComponent, appData *data.Data, description string, links model.Socials, emptyMessage string) []discord.ContainerSubComponent {
+	if description != "" {
+		parts = append(parts,
+			discord.NewSmallSeparator(),
+			discord.NewTextDisplay(description),
+		)
+	}
+
+	social, store := socialButtons(appData, links)
+	if len(social) > 0 {
+		parts = append(parts,
+			discord.NewSmallSeparator(),
+			discord.NewTextDisplay("### Social media"),
+		)
+		parts = appendActionRows(parts, social)
+	}
+	if len(store) > 0 {
+		parts = append(parts,
+			discord.NewSmallSeparator(),
+			discord.NewTextDisplay("### Store"),
+		)
+		parts = appendActionRows(parts, store)
+	}
+	if description == "" && len(social) == 0 && len(store) == 0 {
+		parts = append(parts,
+			discord.NewSmallSeparator(),
+			discord.NewTextDisplay("-# "+emptyMessage),
+		)
+	}
+	return parts
+}
+
+// AboutGuildComponents builds a Component V2 card for /about guild.
+func AboutGuildComponents(appData *data.Data, guild discord.Guild, description string, links model.Socials) []discord.LayoutComponent {
+	headerText := fmt.Sprintf("# %s", guild.Name)
+	var header discord.ContainerSubComponent
+	if iconURL := guild.IconURL(); iconURL != nil {
+		header = discord.NewSection(
+			discord.NewTextDisplay(headerText),
+		).WithAccessory(
+			discord.NewThumbnail(*iconURL),
+		)
+	} else {
+		header = discord.NewTextDisplay(headerText)
+	}
+
+	parts := []discord.ContainerSubComponent{header}
+	parts = appendAboutBody(parts, appData, description, links, "No description or social links configured for this server.")
+
+	container := discord.NewContainer(parts...).WithAccentColor(appData.Colors.Success)
+	return []discord.LayoutComponent{container}
+}
+
+// AboutUserComponents builds a Component V2 card for /about user.
+func AboutUserComponents(appData *data.Data, user discord.User, description string, links model.Socials) []discord.LayoutComponent {
+	headerText := fmt.Sprintf("# %s\n-# @%s", user.EffectiveName(), user.Username)
+	header := discord.NewSection(
+		discord.NewTextDisplay(headerText),
+	).WithAccessory(
+		discord.NewThumbnail(user.EffectiveAvatarURL()),
+	)
+
+	parts := []discord.ContainerSubComponent{header}
+	parts = appendAboutBody(parts, appData, description, links, "No description or social links configured for this user.")
+
+	container := discord.NewContainer(parts...).WithAccentColor(appData.Colors.Green)
+	return []discord.LayoutComponent{container}
 }
 
 func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
@@ -104,15 +188,15 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 
 		// Features list
 		discord.NewTextDisplay(
-			fmt.Sprintf("### %s What the bot does\n", appData.Emojis.Static.EgBot.String()) +
-			fmt.Sprintf("%s **Member cards**\n", appData.Emojis.Static.EgMember.String()) +
-			"Join, leave, boost, and ban alerts with custom images\n" +
-			fmt.Sprintf("%s **Moderation**\n", appData.Emojis.Static.EgModadmin.String()) +
-			"`/moderate` with server-defined roles and actions\n" +
-			fmt.Sprintf("%s **Automod**\n", appData.Emojis.Static.EgVideo.String()) +
-			"Honeypot channel against compromised accounts and spam\n" +
-			fmt.Sprintf("%s **Community**\n", appData.Emojis.Static.EgAnnouncement.String()) +
-			"`/social` with server links",
+			fmt.Sprintf("### %s What the bot does\n", appData.Emojis.Static.EgBot.String())+
+				fmt.Sprintf("%s **Member cards**\n", appData.Emojis.Static.EgMember.String())+
+				"Join, leave, boost, and ban alerts with custom images\n"+
+				fmt.Sprintf("%s **Moderation**\n", appData.Emojis.Static.EgModadmin.String())+
+				"`/moderate` with server-defined actions\n"+
+				fmt.Sprintf("%s **Automod**\n", appData.Emojis.Static.EgVideo.String())+
+				"Honeypot channel against compromised accounts and spam\n"+
+				fmt.Sprintf("%s **Community**\n", appData.Emojis.Static.EgAnnouncement.String())+
+				"`/social` with server links",
 		),
 
 		discord.NewSmallSeparator(),
@@ -125,7 +209,7 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 				WithEmoji(appData.Emojis.Static.IconsGithub.Component()),
 		),
 	).WithAccentColor(appData.Colors.Green)
-	
+
 	sunbringerContainer := discord.NewContainer(
 		// Header with creator info and thumbnail on the right
 		discord.NewSection(
@@ -138,7 +222,7 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 
 		// Specialties
 		discord.NewTextDisplay(
-			"**Specialties**\n" +
+			"**Specialties**\n"+
 				"`Resilient APIs` `Data modeling` `High-performance graphics`",
 		),
 
@@ -155,4 +239,3 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 
 	return []discord.LayoutComponent{aboutContainer, sunbringerContainer}, nil
 }
-

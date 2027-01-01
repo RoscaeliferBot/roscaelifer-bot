@@ -13,19 +13,19 @@ import (
 func TestStoreCacheAndFailures(t *testing.T) {
 	calls, fail := 0, true
 	s := NewStore(nil, slog.New(slog.DiscardHandler))
-	s.load = func(_ context.Context, id int64) (model.GuildSettings, error) {
+	s.loadGuild = func(_ context.Context, id model.Snowflake) (model.GuildConfig, error) {
 		calls++
 		if fail {
-			return model.GuildSettings{}, errors.New("down")
+			return model.GuildConfig{}, errors.New("down")
 		}
-		v := model.DefaultGuildSettings(id)
+		v := model.DefaultGuildConfig(id)
 		v.MousetrapEnabled = true
 		return v, nil
 	}
 	expire := func() {
-		e := s.cache[1]
+		e := s.guildCache[1]
 		e.expires = time.Now().Add(-time.Second)
-		s.cache[1] = e
+		s.guildCache[1] = e
 	}
 
 	if v := s.Get(1); v.MousetrapEnabled || v.LongMemberDays != 7 {

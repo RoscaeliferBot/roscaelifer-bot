@@ -106,7 +106,7 @@ func (m *Moderation) ensureAuthorized(client *bot.Client, guildID *snowflake.ID,
 	}
 
 	config := m.settings.Get(*guildID)
-	if err := moderation.EnsureCanModerate(guild.OwnerID, member, config.ModeratorRoleIDs); err != nil {
+	if err := moderation.EnsureCanModerate(guild.OwnerID, member); err != nil {
 		return 0, 0, err
 	}
 	// Checked again on modal submit: the settings may have changed meanwhile.

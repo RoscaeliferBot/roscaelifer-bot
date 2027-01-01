@@ -42,6 +42,8 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 	r.SlashCommand("/profile", commands.Profile(appData))
 	r.SlashCommand("/fab", commands.Fab(appData))
 	r.SlashCommand("/social", commands.Social(appData, store))
+	r.SlashCommand("/about/guild", commands.AboutGuild(appData, store))
+	r.SlashCommand("/about/user", commands.AboutUser(appData, store))
 	r.SlashCommand("/sunbringer", commands.Sunbringer(appData))
 	r.SlashCommand("/moderate", mod.HandleCommand)
 
@@ -56,6 +58,7 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 		commands.ProfileDefinition,
 		commands.FabDefinition,
 		commands.SocialDefinition,
+		commands.AboutDefinition,
 		commands.SunBringerDefinition,
 		commands.ModerateDefinition,
 	}

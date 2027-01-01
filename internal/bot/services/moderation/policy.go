@@ -1,32 +1,31 @@
 package moderation
 
 import (
-	"slices"
-
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/snowflake/v2"
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
 )
 
-// CanModerate is true for the server owner or for someone holding one of the
-// roles configured through the API. Administrator alone is not enough.
-func CanModerate(isOwner bool, memberRoleIDs []snowflake.ID, allowedRoleIDs []string) bool {
+// CanModerate is true for the server owner or members with Discord moderation/admin permissions.
+func CanModerate(isOwner bool, perms discord.Permissions) bool {
 	if isOwner {
 		return true
 	}
-	return slices.ContainsFunc(memberRoleIDs, func(id snowflake.ID) bool {
-		return slices.Contains(allowedRoleIDs, id.String())
-	})
+	return perms.Has(discord.PermissionAdministrator) ||
+		perms.Has(discord.PermissionModerateMembers) ||
+		perms.Has(discord.PermissionKickMembers) ||
+		perms.Has(discord.PermissionBanMembers) ||
+		perms.Has(discord.PermissionManageMessages)
 }
 
 // EnsureCanModerate validates that the interacting member can execute moderation commands.
-func EnsureCanModerate(guildOwnerID snowflake.ID, member *discord.ResolvedMember, allowedRoleIDs []string) error {
+func EnsureCanModerate(guildOwnerID snowflake.ID, member *discord.ResolvedMember) error {
 	if member == nil {
 		return apperr.New("This command can only be used in a server.")
 	}
-	if !CanModerate(guildOwnerID == member.User.ID, member.RoleIDs, allowedRoleIDs) {
-		return apperr.New("You don't have a moderator role in this server.")
+	if !CanModerate(guildOwnerID == member.User.ID, member.Permissions) {
+		return apperr.New("You don't have permission to moderate in this server.")
 	}
 	return nil
 }

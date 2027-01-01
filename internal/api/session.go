@@ -62,7 +62,7 @@ func currentUser(ctx context.Context) model.User {
 }
 
 // createSession stores a new session and returns the token for the cookie.
-func (s *server) createSession(ctx context.Context, userID int64) (string, error) {
+func (s *server) createSession(ctx context.Context, userID model.Snowflake) (string, error) {
 	token := rand.Text()
 	db := s.db.WithContext(ctx)
 

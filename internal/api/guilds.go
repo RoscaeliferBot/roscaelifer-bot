@@ -11,6 +11,8 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/snowflake/v2"
+
+	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
 )
 
 // Discord is the part of the bot's REST client the API uses, to check
@@ -87,7 +89,7 @@ func role(guild *discord.RestGuild, rawID string) (discord.Role, error) {
 }
 
 // textChannel checks that the channel is a text channel of this server.
-func (s *server) textChannel(ctx context.Context, guild *discord.RestGuild, rawID string) (int64, error) {
+func (s *server) textChannel(ctx context.Context, guild *discord.RestGuild, rawID string) (model.Snowflake, error) {
 	invalid := huma.Error422UnprocessableEntity("channel " + rawID + " is not a text channel of this server")
 	id, err := snowflake.Parse(rawID)
 	if err != nil {
@@ -105,5 +107,9 @@ func (s *server) textChannel(ctx context.Context, guild *discord.RestGuild, rawI
 		(gc.Type() != discord.ChannelTypeGuildText && gc.Type() != discord.ChannelTypeGuildNews) {
 		return 0, invalid
 	}
-	return strconv.ParseInt(rawID, 10, 64)
+	parsed, err := strconv.ParseUint(rawID, 10, 64)
+	if err != nil {
+		return 0, invalid
+	}
+	return model.Snowflake(parsed), nil
 }

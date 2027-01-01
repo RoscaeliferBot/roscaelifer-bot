@@ -95,7 +95,7 @@ func (s *server) discordCallback(ctx context.Context, in *callbackInput) (*redir
 	}
 
 	user := model.User{
-		ID:         int64(discordUser.ID),
+		ID:         model.Snowflake(discordUser.ID),
 		Username:   discordUser.Username,
 		GlobalName: discordUser.GlobalName,
 		Avatar:     discordUser.Avatar,

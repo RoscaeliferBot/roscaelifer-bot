@@ -4,8 +4,12 @@ import (
 	"context"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/disgoorg/disgo/discord"
+	"github.com/disgoorg/disgo/oauth2"
+	"github.com/disgoorg/disgo/rest"
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
@@ -29,6 +33,33 @@ type userProfileBody struct {
 
 type userProfileOutput struct {
 	Body userProfileBody
+}
+
+type userGuild struct {
+	ID    string  `json:"id"`
+	Name  string  `json:"name"`
+	Icon  *string `json:"icon,omitempty"`
+	Owner bool    `json:"owner"`
+}
+
+type userGuildsOutput struct {
+	Body []userGuild
+}
+
+func filterManageableGuilds(guilds []discord.OAuth2Guild) []userGuild {
+	out := make([]userGuild, 0, len(guilds))
+	for _, g := range guilds {
+		if !g.Owner && !g.Permissions.Has(discord.PermissionAdministrator) {
+			continue
+		}
+		out = append(out, userGuild{
+			ID:    strconv.FormatUint(uint64(g.ID), 10),
+			Name:  g.Name,
+			Icon:  g.Icon,
+			Owner: g.Owner,
+		})
+	}
+	return out
 }
 
 func (s *server) registerUsers(api huma.API) {
@@ -91,5 +122,37 @@ func (s *server) registerUsers(api huma.API) {
 			Description: profile.Description,
 			Socials:     socialSettings(profile.Socials),
 		}}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "get-my-guilds",
+		Method:      http.MethodGet,
+		Path:        "/me/guilds",
+		Summary:     "Servers where the signed-in user is owner or administrator",
+		Tags:        []string{"users"},
+		Security:    private,
+		Errors:      []int{http.StatusUnauthorized},
+	}, func(ctx context.Context, _ *struct{}) (*userGuildsOutput, error) {
+		sess := currentSession(ctx)
+		if sess.DiscordAccessToken == "" || (sess.DiscordTokenExpiresAt != nil && time.Now().After(*sess.DiscordTokenExpiresAt)) {
+			return nil, huma.Error401Unauthorized("Discord session expired; sign in again at /auth/discord/login")
+		}
+
+		oauthSess := oauth2.Session{
+			AccessToken:  sess.DiscordAccessToken,
+			RefreshToken: sess.DiscordRefreshToken,
+			Scopes:       []discord.OAuth2Scope{discord.OAuth2ScopeIdentify, discord.OAuth2ScopeGuilds},
+			TokenType:    discord.TokenTypeBearer,
+		}
+		if sess.DiscordTokenExpiresAt != nil {
+			oauthSess.Expiration = *sess.DiscordTokenExpiresAt
+		}
+
+		guilds, err := s.oauth.GetGuilds(oauthSess, rest.WithCtx(ctx))
+		if err != nil {
+			return nil, s.discordRESTError(ctx, err)
+		}
+
+		return &userGuildsOutput{Body: filterManageableGuilds(guilds)}, nil
 	})
 }

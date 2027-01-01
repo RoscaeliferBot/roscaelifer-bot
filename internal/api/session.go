@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/disgoorg/disgo/oauth2"
 	"gorm.io/gorm"
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
@@ -20,7 +21,10 @@ const (
 	sessionCookie = "session"
 )
 
-type userKey struct{}
+type (
+	userKey    struct{}
+	sessionKey struct{}
+)
 
 // authenticate protects every operation that declares Security.
 func (s *server) authenticate(api huma.API) func(huma.Context, func(huma.Context)) {
@@ -51,7 +55,9 @@ func (s *server) authenticate(api huma.API) func(huma.Context, func(huma.Context
 			return
 		}
 
-		next(huma.WithValue(ctx, userKey{}, session.User))
+		ctx = huma.WithValue(ctx, userKey{}, session.User)
+		ctx = huma.WithValue(ctx, sessionKey{}, session)
+		next(ctx)
 	}
 }
 
@@ -61,8 +67,14 @@ func currentUser(ctx context.Context) model.User {
 	return user
 }
 
+// currentSession is only valid inside private operations.
+func currentSession(ctx context.Context) model.Session {
+	session, _ := ctx.Value(sessionKey{}).(model.Session)
+	return session
+}
+
 // createSession stores a new session and returns the token for the cookie.
-func (s *server) createSession(ctx context.Context, userID model.Snowflake) (string, error) {
+func (s *server) createSession(ctx context.Context, userID model.Snowflake, discordSession oauth2.Session) (string, error) {
 	token := rand.Text()
 	db := s.db.WithContext(ctx)
 
@@ -71,10 +83,18 @@ func (s *server) createSession(ctx context.Context, userID model.Snowflake) (str
 		return "", err
 	}
 
+	var tokenExpiry *time.Time
+	if !discordSession.Expiration.IsZero() {
+		t := discordSession.Expiration
+		tokenExpiry = &t
+	}
 	err := db.Omit("User").Create(&model.Session{
-		TokenHash: hashToken(token),
-		UserID:    userID,
-		ExpiresAt: time.Now().Add(s.cfg.SessionTTL),
+		TokenHash:             hashToken(token),
+		UserID:                userID,
+		DiscordAccessToken:    discordSession.AccessToken,
+		DiscordRefreshToken:   discordSession.RefreshToken,
+		DiscordTokenExpiresAt: tokenExpiry,
+		ExpiresAt:             time.Now().Add(s.cfg.SessionTTL),
 	}).Error
 	return token, err
 }

@@ -46,7 +46,7 @@ func (s *server) registerAuth(api huma.API) {
 	}, func(ctx context.Context, _ *struct{}) (*redirectOutput, error) {
 		url, state := s.oauth.GenerateAuthorizationURLState(oauth2.AuthorizationURLParams{
 			RedirectURI: s.cfg.DiscordRedirectURL,
-			Scopes:      []discord.OAuth2Scope{discord.OAuth2ScopeIdentify},
+			Scopes:      []discord.OAuth2Scope{discord.OAuth2ScopeIdentify, discord.OAuth2ScopeGuilds},
 		})
 		// Ties the state to this browser.
 		return &redirectOutput{Location: url, SetCookie: []http.Cookie{s.cookie(stateCookie, state, 600)}}, nil
@@ -108,7 +108,7 @@ func (s *server) discordCallback(ctx context.Context, in *callbackInput) (*redir
 		return nil, s.internalError(ctx, "failed to save user", err)
 	}
 
-	token, err := s.createSession(ctx, user.ID)
+	token, err := s.createSession(ctx, user.ID, discordSession)
 	if err != nil {
 		return nil, s.internalError(ctx, "failed to create session", err)
 	}

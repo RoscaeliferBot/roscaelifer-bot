@@ -27,11 +27,14 @@ type User struct {
 
 // Session is a login. Only the SHA-256 hash of the cookie token is stored.
 type Session struct {
-	TokenHash []byte `gorm:"type:bytea;primaryKey"`
-	UserID    Snowflake
-	User      User
-	ExpiresAt time.Time
-	CreatedAt time.Time
+	TokenHash             []byte `gorm:"type:bytea;primaryKey"`
+	UserID                Snowflake
+	User                  User
+	DiscordAccessToken    string
+	DiscordRefreshToken   string
+	DiscordTokenExpiresAt *time.Time
+	ExpiresAt             time.Time
+	CreatedAt             time.Time
 }
 
 // Guild is a Discord server with bot configuration or profile data.

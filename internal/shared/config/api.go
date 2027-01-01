@@ -23,8 +23,9 @@ type API struct {
 	DiscordClientSecret string `env:"DISCORD_CLIENT_SECRET,notEmpty"`
 	DiscordRedirectURL  string `env:"DISCORD_REDIRECT_URL" envDefault:"http://localhost:8080/auth/discord/callback"`
 
-	LoginRedirect string        `env:"LOGIN_REDIRECT"`
-	SessionTTL    time.Duration `env:"SESSION_TTL" envDefault:"168h"`
+	LoginRedirect  string        `env:"LOGIN_REDIRECT"`
+	AllowedOrigins []string      `env:"CORS_ALLOWED_ORIGINS" envSeparator:","`
+	SessionTTL     time.Duration `env:"SESSION_TTL" envDefault:"168h"`
 }
 
 func (c API) IsProduction() bool {
@@ -50,6 +51,12 @@ func LoadAPI() (*API, error) {
 			return nil, errors.New("LOGIN_REDIRECT is required in production")
 		}
 		cfg.LoginRedirect = "/docs"
+	}
+	if len(cfg.AllowedOrigins) == 0 && !cfg.IsProduction() {
+		cfg.AllowedOrigins = []string{"http://localhost:3000"}
+	}
+	for i, origin := range cfg.AllowedOrigins {
+		cfg.AllowedOrigins[i] = strings.TrimRight(strings.TrimSpace(origin), "/")
 	}
 	return &cfg, nil
 }

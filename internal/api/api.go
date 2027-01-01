@@ -5,6 +5,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
@@ -38,8 +39,18 @@ func New(cfg *config.API, db *gorm.DB, discordRest Discord, logger *slog.Logger,
 	
 	router := chi.NewRouter()
 	router.Use(middleware.Recoverer)
-	// Refuses state-changing requests coming from other sites (CSRF).
-	router.Use(http.NewCrossOriginProtection().Handler)
+	router.Use(corsMiddleware(cfg.AllowedOrigins))
+	// Refuses state-changing requests coming from untrusted sites (CSRF).
+	cop := http.NewCrossOriginProtection()
+	for _, origin := range cfg.AllowedOrigins {
+		if origin == "" {
+			continue
+		}
+		if err := cop.AddTrustedOrigin(origin); err != nil {
+			logger.Warn("invalid CORS allowed origin for CSRF protection", slog.String("origin", origin), slog.Any("error", err))
+		}
+	}
+	router.Use(cop.Handler)
 
 	humaCfg := huma.DefaultConfig("Roscaelifer API", "1.0.0")
 	if cfg.IsProduction() {
@@ -62,6 +73,35 @@ func New(cfg *config.API, db *gorm.DB, discordRest Discord, logger *slog.Logger,
 	s.registerUsers(api)
 	s.registerEssentials(api)
 	return router
+}
+
+// corsMiddleware allows cross-origin requests (with credentials) from the configured origins.
+func corsMiddleware(origins []string) func(http.Handler) http.Handler {
+	allowed := make(map[string]struct{}, len(origins))
+	for _, o := range origins {
+		if trimmed := strings.TrimRight(strings.TrimSpace(o), "/"); trimmed != "" {
+			allowed[trimmed] = struct{}{}
+		}
+	}
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			origin := strings.TrimRight(r.Header.Get("Origin"), "/")
+			if origin != "" {
+				if _, ok := allowed[origin]; ok {
+					w.Header().Set("Access-Control-Allow-Origin", origin)
+					w.Header().Set("Access-Control-Allow-Credentials", "true")
+					w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+					w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept")
+					w.Header().Add("Vary", "Origin")
+				}
+			}
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 // private marks an operation as requiring a signed-in user.

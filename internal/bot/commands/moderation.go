@@ -30,6 +30,9 @@ const (
 
 var ModerateDefinition = discord.SlashCommandCreate{
 	Name:        "moderate",
+	NameLocalizations: map[discord.Locale]string{
+		discord.LocalePortugueseBR: "moderação",
+	},
 	Description: "Equality before the law is the cornerstone of justice ⚖.",
 	DescriptionLocalizations: map[discord.Locale]string{
 		discord.LocalePortugueseBR: "A igualdade perante a lei é a base da justiça ⚖.",

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/disgoorg/disgo/discord"
 
@@ -156,16 +157,82 @@ func AboutGuildComponents(appData *data.Data, guild discord.Guild, description s
 }
 
 // AboutUserComponents builds a Component V2 card for /about user.
-func AboutUserComponents(appData *data.Data, user discord.User, description string, links model.Socials) []discord.LayoutComponent {
-	headerText := fmt.Sprintf("# %s\n-# @%s", user.EffectiveName(), user.Username)
+func AboutUserComponents(appData *data.Data, user discord.User, member *discord.ResolvedMember, description string, links model.Socials, locale discord.Locale) []discord.LayoutComponent {
+	isPT := locale == discord.LocalePortugueseBR
+
+	badge := ""
+	if user.Bot {
+		badge = " • 🤖 Bot"
+	}
+	headerText := fmt.Sprintf("# %s\n-# @%s • ID: `%s`%s", user.EffectiveName(), user.Username, user.ID.String(), badge)
 	header := discord.NewSection(
 		discord.NewTextDisplay(headerText),
 	).WithAccessory(
 		discord.NewThumbnail(user.EffectiveAvatarURL()),
 	)
 
-	parts := []discord.ContainerSubComponent{header}
-	parts = appendAboutBody(parts, appData, description, links, "No description or social links configured for this user.")
+	var infoLines []string
+	createdUnix := user.CreatedAt().Unix()
+	if isPT {
+		infoLines = append(infoLines, fmt.Sprintf("**Conta criada:** <t:%d:F> (<t:%d:R>)", createdUnix, createdUnix))
+	} else {
+		infoLines = append(infoLines, fmt.Sprintf("**Account created:** <t:%d:F> (<t:%d:R>)", createdUnix, createdUnix))
+	}
+
+	if member != nil {
+		if member.Nick != nil && *member.Nick != "" && *member.Nick != user.EffectiveName() {
+			if isPT {
+				infoLines = append(infoLines, fmt.Sprintf("**Apelido no servidor:** %s", *member.Nick))
+			} else {
+				infoLines = append(infoLines, fmt.Sprintf("**Server nickname:** %s", *member.Nick))
+			}
+		}
+		if member.JoinedAt != nil {
+			joinedUnix := member.JoinedAt.Unix()
+			if isPT {
+				infoLines = append(infoLines, fmt.Sprintf("**Entrou no servidor:** <t:%d:F> (<t:%d:R>)", joinedUnix, joinedUnix))
+			} else {
+				infoLines = append(infoLines, fmt.Sprintf("**Joined server:** <t:%d:F> (<t:%d:R>)", joinedUnix, joinedUnix))
+			}
+		}
+		if member.PremiumSince != nil {
+			boostUnix := member.PremiumSince.Unix()
+			if isPT {
+				infoLines = append(infoLines, fmt.Sprintf("**Impulsionando desde:** <t:%d:F> (<t:%d:R>)", boostUnix, boostUnix))
+			} else {
+				infoLines = append(infoLines, fmt.Sprintf("**Boosting since:** <t:%d:F> (<t:%d:R>)", boostUnix, boostUnix))
+			}
+		}
+		if len(member.RoleIDs) > 0 {
+			const maxRolesShown = 10
+			limit := min(len(member.RoleIDs), maxRolesShown)
+			mentions := make([]string, 0, limit)
+			for _, roleID := range member.RoleIDs[:limit] {
+				mentions = append(mentions, fmt.Sprintf("<@&%s>", roleID.String()))
+			}
+			rolesText := strings.Join(mentions, " ")
+			if extra := len(member.RoleIDs) - limit; extra > 0 {
+				rolesText += fmt.Sprintf(" +%d", extra)
+			}
+			if isPT {
+				infoLines = append(infoLines, fmt.Sprintf("**Cargos (%d):** %s", len(member.RoleIDs), rolesText))
+			} else {
+				infoLines = append(infoLines, fmt.Sprintf("**Roles (%d):** %s", len(member.RoleIDs), rolesText))
+			}
+		}
+	}
+
+	emptyMsg := "No description or social links configured for this user."
+	if isPT {
+		emptyMsg = "Nenhuma descrição ou rede social configurada para este usuário."
+	}
+
+	parts := []discord.ContainerSubComponent{
+		header,
+		discord.NewSmallSeparator(),
+		discord.NewTextDisplay(strings.Join(infoLines, "\n")),
+	}
+	parts = appendAboutBody(parts, appData, description, links, emptyMsg)
 
 	container := discord.NewContainer(parts...).WithAccentColor(appData.Colors.Green)
 	return []discord.LayoutComponent{container}

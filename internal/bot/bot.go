@@ -39,9 +39,7 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 	r.Use(middleware.InteractionError(appData, logger))
 
 	// Slash commands
-	r.SlashCommand("/profile", commands.Profile(appData))
 	r.SlashCommand("/fab", commands.Fab(appData))
-	r.SlashCommand("/social", commands.Social(appData, store))
 	r.SlashCommand("/about/guild", commands.AboutGuild(appData, store))
 	r.SlashCommand("/about/user", commands.AboutUser(appData, store))
 	r.SlashCommand("/sunbringer", commands.Sunbringer(appData))
@@ -55,9 +53,7 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 	r.Modal(ui.ModalUnbanID, mod.HandleUnbanModal)
 
 	cmds := []discord.ApplicationCommandCreate{
-		commands.ProfileDefinition,
 		commands.FabDefinition,
-		commands.SocialDefinition,
 		commands.AboutDefinition,
 		commands.SunBringerDefinition,
 		commands.ModerateDefinition,

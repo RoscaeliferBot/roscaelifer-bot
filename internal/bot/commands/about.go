@@ -12,6 +12,9 @@ import (
 
 var AboutDefinition = discord.SlashCommandCreate{
 	Name:        "about",
+	NameLocalizations: map[discord.Locale]string{
+		discord.LocalePortugueseBR: "sobre",
+	},
 	Description: "Get information about the server or a user",
 	DescriptionLocalizations: map[discord.Locale]string{
 		discord.LocalePortugueseBR: "Obter informações do servidor ou usuário",
@@ -42,14 +45,14 @@ var AboutDefinition = discord.SlashCommandCreate{
 			Options: []discord.ApplicationCommandOption{
 				discord.ApplicationCommandOptionUser{
 					Name:        "target",
-					Description: "Select the user",
+					Description: "Select the user (defaults to you)",
 					NameLocalizations: map[discord.Locale]string{
 						discord.LocalePortugueseBR: "alvo",
 					},
 					DescriptionLocalizations: map[discord.Locale]string{
-						discord.LocalePortugueseBR: "Selecione o usuário",
+						discord.LocalePortugueseBR: "Selecione o usuário (padrão: você)",
 					},
-					Required: true,
+					Required: false,
 				},
 			},
 		},
@@ -78,16 +81,26 @@ func AboutGuild(appData *data.Data, store settings.Reader) handler.SlashCommandH
 	}
 }
 
-// AboutUser handles /about user <target>.
+// AboutUser handles /about user [target].
 func AboutUser(appData *data.Data, store settings.Reader) handler.SlashCommandHandler {
 	return func(cmdData discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
 		if e.GuildID() == nil {
 			return apperr.New("This command can only be used in a server.")
 		}
 
-		targetUser := cmdData.User("target")
+		targetUser, ok := cmdData.OptUser("target")
+		var member *discord.ResolvedMember
+		if ok {
+			if m, hasMember := cmdData.OptMember("target"); hasMember {
+				member = &m
+			}
+		} else {
+			targetUser = e.User()
+			member = e.Member()
+		}
+
 		profile := store.GetUserProfile(targetUser.ID)
-		components := ui.AboutUserComponents(appData, targetUser, profile.Description, profile.Socials)
+		components := ui.AboutUserComponents(appData, targetUser, member, profile.Description, profile.Socials, e.Locale())
 
 		return e.CreateMessage(discord.MessageCreate{
 			Flags:      discord.MessageFlagIsComponentsV2 | discord.MessageFlagEphemeral,

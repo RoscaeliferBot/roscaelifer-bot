@@ -1,4 +1,4 @@
-module github.com/RoscaeliferBot/roscaelifer-bot
+module github.com/VesperaBot/vespera-bot
 
 go 1.27.5
 

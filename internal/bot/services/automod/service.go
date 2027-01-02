@@ -10,8 +10,8 @@ import (
 	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/shared/data"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 const (

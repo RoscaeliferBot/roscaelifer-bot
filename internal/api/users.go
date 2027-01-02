@@ -12,8 +12,8 @@ import (
 	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/shared/model"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 type meOutput struct {

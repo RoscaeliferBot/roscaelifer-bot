@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
+	"github.com/VesperaBot/vespera-bot/internal/shared/config"
 )
 
 // These routes do not touch the database.

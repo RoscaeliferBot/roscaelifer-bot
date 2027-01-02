@@ -10,7 +10,7 @@ import (
 	"github.com/disgoorg/disgo/rest"
 	"gorm.io/gorm/clause"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
+	"github.com/VesperaBot/vespera-bot/internal/shared/model"
 )
 
 const stateCookie = "oauth_state"

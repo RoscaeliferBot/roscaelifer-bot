@@ -12,15 +12,15 @@ import (
 	"github.com/disgoorg/disgo/gateway"
 	"github.com/disgoorg/disgo/handler"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/commands"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/events"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/middleware"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/automod"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/ui"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/bot/commands"
+	"github.com/VesperaBot/vespera-bot/internal/bot/events"
+	"github.com/VesperaBot/vespera-bot/internal/bot/middleware"
+	"github.com/VesperaBot/vespera-bot/internal/bot/services/automod"
+	"github.com/VesperaBot/vespera-bot/internal/bot/ui"
+	"github.com/VesperaBot/vespera-bot/internal/shared/config"
+	"github.com/VesperaBot/vespera-bot/internal/shared/data"
+	"github.com/VesperaBot/vespera-bot/internal/shared/ratelimit"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 type Bot struct {

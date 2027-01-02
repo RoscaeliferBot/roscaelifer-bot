@@ -12,7 +12,7 @@ import (
 	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
+	"github.com/VesperaBot/vespera-bot/internal/shared/model"
 )
 
 // Discord is the part of the bot's REST client the API uses, to check

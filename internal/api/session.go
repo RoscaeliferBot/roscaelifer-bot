@@ -13,7 +13,7 @@ import (
 	"github.com/disgoorg/disgo/oauth2"
 	"gorm.io/gorm"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
+	"github.com/VesperaBot/vespera-bot/internal/shared/model"
 )
 
 const (

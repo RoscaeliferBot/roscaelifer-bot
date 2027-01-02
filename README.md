@@ -1,6 +1,6 @@
-# Roscalifer
+# Vespera
 
-An intelligent Dashboard built using tanstack start.
+An intelligent bot built using golang.
 
 Hi, I’m @NathanMiguel, and I’m developing a bot to help me moderate my community and streamline some tasks using AI.
 
@@ -71,7 +71,7 @@ go run github.com/pressly/goose/v3/cmd/goose@v3.30.2 create migration_name sql #
 When creating a table, write the migration and the struct in `internal/shared/model`. Do not edit a migration that has already been applied in production.
 
 ### Docker
-    docker build -f cmd/api/Dockerfile -t roscaelifer-api .
+    docker build -f cmd/api/Dockerfile -t Vespera-api .
 
 Environment variables are passed at runtime; `.env` is not included in the image.
 

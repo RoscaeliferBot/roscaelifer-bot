@@ -15,7 +15,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"gorm.io/gorm"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
+	"github.com/VesperaBot/vespera-bot/internal/shared/config"
 )
 
 type server struct {
@@ -52,7 +52,7 @@ func New(cfg *config.API, db *gorm.DB, discordRest Discord, logger *slog.Logger,
 	}
 	router.Use(cop.Handler)
 
-	humaCfg := huma.DefaultConfig("Roscaelifer API", "1.0.0")
+	humaCfg := huma.DefaultConfig("Vespera API", "1.0.0")
 	if cfg.IsProduction() {
 		humaCfg.OpenAPIPath = ""
 		humaCfg.DocsPath = ""

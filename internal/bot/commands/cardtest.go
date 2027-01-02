@@ -9,8 +9,8 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/global"
+	"github.com/VesperaBot/vespera-bot/internal/bot/apperr"
+	"github.com/VesperaBot/vespera-bot/internal/bot/services/global"
 )
 
 var CardTestDefinition = discord.SlashCommandCreate{

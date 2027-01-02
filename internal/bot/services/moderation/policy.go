@@ -4,7 +4,7 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
+	"github.com/VesperaBot/vespera-bot/internal/bot/apperr"
 )
 
 // CanModerate is true for the server owner or members with Discord moderation/admin permissions.

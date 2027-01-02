@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
+	"github.com/VesperaBot/vespera-bot/internal/shared/model"
 )
 
 func TestStoreCacheAndFailures(t *testing.T) {

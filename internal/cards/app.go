@@ -13,11 +13,11 @@ import (
 	"github.com/disgoorg/disgo/cache"
 	"github.com/disgoorg/disgo/gateway"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/queue"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/render"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/cards/queue"
+	"github.com/VesperaBot/vespera-bot/internal/cards/render"
+	"github.com/VesperaBot/vespera-bot/internal/shared/config"
+	"github.com/VesperaBot/vespera-bot/internal/shared/ratelimit"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 type App struct {

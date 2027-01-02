@@ -15,7 +15,7 @@ import (
 	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/render"
+	"github.com/VesperaBot/vespera-bot/internal/cards/render"
 )
 
 // run renders and sends one card. It is called by the queue worker.

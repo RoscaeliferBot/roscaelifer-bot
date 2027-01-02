@@ -14,11 +14,11 @@ import (
 	"github.com/disgoorg/omit"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/moderation"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/ui"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/bot/apperr"
+	"github.com/VesperaBot/vespera-bot/internal/bot/services/moderation"
+	"github.com/VesperaBot/vespera-bot/internal/bot/ui"
+	"github.com/VesperaBot/vespera-bot/internal/shared/data"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 const (

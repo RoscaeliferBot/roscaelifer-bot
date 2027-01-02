@@ -10,9 +10,9 @@ import (
 	"github.com/disgoorg/disgo/bot"
 	"github.com/disgoorg/disgo/events"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/services/automod"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/safe"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/bot/services/automod"
+	"github.com/VesperaBot/vespera-bot/internal/shared/safe"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 func NewListener(store settings.Reader, automodSvc *automod.Service, logger *slog.Logger) bot.EventListener {

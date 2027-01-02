@@ -11,10 +11,10 @@ import (
 	"github.com/disgoorg/disgo/events"
 	"github.com/disgoorg/snowflake/v2"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/queue"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/cards/render"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/safe"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/cards/queue"
+	"github.com/VesperaBot/vespera-bot/internal/cards/render"
+	"github.com/VesperaBot/vespera-bot/internal/shared/safe"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 func (a *App) listener() bot.EventListener {

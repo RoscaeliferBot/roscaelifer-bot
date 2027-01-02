@@ -12,10 +12,10 @@ import (
 
 	"github.com/disgoorg/disgo/rest"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/api"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/config"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/database"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/ratelimit"
+	"github.com/VesperaBot/vespera-bot/internal/api"
+	"github.com/VesperaBot/vespera-bot/internal/shared/config"
+	"github.com/VesperaBot/vespera-bot/internal/shared/database"
+	"github.com/VesperaBot/vespera-bot/internal/shared/ratelimit"
 )
 
 func main() {

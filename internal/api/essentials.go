@@ -10,8 +10,8 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/disgoorg/disgo/discord"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
+	"github.com/VesperaBot/vespera-bot/internal/shared/model"
+	"github.com/VesperaBot/vespera-bot/internal/shared/settings"
 )
 
 type profileSettings struct {

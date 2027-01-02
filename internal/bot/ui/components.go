@@ -6,9 +6,9 @@ import (
 
 	"github.com/disgoorg/disgo/discord"
 
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/bot/apperr"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/data"
-	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
+	"github.com/VesperaBot/vespera-bot/internal/bot/apperr"
+	"github.com/VesperaBot/vespera-bot/internal/shared/data"
+	"github.com/VesperaBot/vespera-bot/internal/shared/model"
 )
 
 func socialButtons(appData *data.Data, links model.Socials) (social, store []discord.ActionRowSubComponent) {
@@ -206,9 +206,9 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 	aboutContainer := discord.NewContainer(
 		// Header with title and thumbnail on the right
 		discord.NewSection(
-			discord.NewTextDisplay("# ✦ Roscaelifer\n-# CELESTIAL NEXUS  •  NEW ERIDU"),
+			discord.NewTextDisplay("# ✦ Vespera\n-# CELESTIAL NEXUS  •  NEW ERIDU"),
 		).WithAccessory(
-			discord.NewThumbnail("https://raw.githubusercontent.com/RoscaeliferBot/roscaelifer-bot/refs/heads/main/assets/avatar/Roscaelifer.png"),
+			discord.NewThumbnail("https://raw.githubusercontent.com/VesperaBot/Vespera-bot/refs/heads/main/assets/avatar/Vespera.png"),
 		),
 
 		// Lore quote and subtitle
@@ -236,7 +236,7 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 		discord.NewActionRow(
 			discord.NewLinkButton("Add to server", "https://discord.com?...").
 				WithEmoji(appData.Emojis.Static.IconsDiscord.Component()),
-			discord.NewLinkButton("Github", "https://github.com/RoscaeliferBot").
+			discord.NewLinkButton("Github", "https://github.com/VesperaBot").
 				WithEmoji(appData.Emojis.Static.IconsGithub.Component()),
 		),
 	).WithAccentColor(appData.Colors.Green)

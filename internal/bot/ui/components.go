@@ -202,17 +202,17 @@ func AboutUserComponents(appData *data.Data, user discord.User, member *discord.
 	return []discord.LayoutComponent{container}
 }
 
-func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
+func AboutComponents(appData *data.Data, inviteURL string) ([]discord.LayoutComponent, error) {
 	aboutContainer := discord.NewContainer(
 		// Header with title and thumbnail on the right
 		discord.NewSection(
-			discord.NewTextDisplay("# ✦ Vespera\n-# CELESTIAL NEXUS  •  NEW ERIDU"),
+			discord.NewTextDisplay("# ✦ Vespera\n-# EVENING STAR ZENITH  •  NEW ERIDU"),
 		).WithAccessory(
-			discord.NewThumbnail("https://raw.githubusercontent.com/VesperaBot/Vespera-bot/refs/heads/main/assets/avatar/Vespera.png"),
+			discord.NewThumbnail("https://raw.githubusercontent.com/VesperaBot/vespera-bot/refs/heads/main/assets/avatar/Vespera.png"),
 		),
 
 		// Lore quote and subtitle
-		discord.NewTextDisplay("> *A secret floating city in the Minerva Storm Belt. Founded by **Lady Sunbringer** as a peaceful utopia of Bangboos, it is governed by five departments and exists to decipher the **Rosetta Data** of the Hollow Hive Lord.*"),
+		discord.NewTextDisplay("> *Vespera, the Evening Star Zenith, is a hidden orbital-relay station in New Eridu's Outer Void Belt. Founded by Lady Vespera for outcast Proxies and Bangboos, it is run by Five Twilight Directorates to decode Ether signals from Abyss-class Hollows before nightfall.*"),
 		discord.NewTextDisplay("-# Inspired by the Zenless Zone Zero universe"),
 
 		discord.NewSmallSeparator(),
@@ -234,7 +234,7 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 
 		// Action buttons
 		discord.NewActionRow(
-			discord.NewLinkButton("Add to server", "https://discord.com?...").
+			discord.NewLinkButton("Add to server", inviteURL).
 				WithEmoji(appData.Emojis.Static.IconsDiscord.Component()),
 			discord.NewLinkButton("Github", "https://github.com/VesperaBot").
 				WithEmoji(appData.Emojis.Static.IconsGithub.Component()),
@@ -244,7 +244,7 @@ func AboutComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
 	sunbringerContainer := discord.NewContainer(
 		// Header with creator info and thumbnail on the right
 		discord.NewSection(
-			discord.NewTextDisplay(fmt.Sprintf("-# %s WHO BUILT THE CITY\n## Sunbringer\nSoftware developer focused on efficient and scalable digital products.", appData.Emojis.Static.EgStar.String())),
+			discord.NewTextDisplay(fmt.Sprintf("-# %s WHO BUILT THE CITY\n## Twilight Directorates\nSoftware developer focused on efficient and scalable digital products.", appData.Emojis.Static.EgStar.String())),
 		).WithAccessory(
 			discord.NewThumbnail("https://avatars.githubusercontent.com/u/29849613?s=400&u=cc33ce74a9010630b8e7128cc1e8439a9cf63379&v=4.png"),
 		),

@@ -41,7 +41,7 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 	// Slash commands
 	r.SlashCommand("/about/guild", commands.AboutGuild(appData, store))
 	r.SlashCommand("/about/user", commands.AboutUser(appData, store))
-	r.SlashCommand("/sunbringer", commands.Sunbringer(appData))
+	r.SlashCommand("/starbringer", commands.Starbringer(appData))
 	r.SlashCommand("/moderate", mod.HandleCommand)
 
 	// Modal submissions
@@ -53,7 +53,7 @@ func New(cfg *config.Config, appData *data.Data, store settings.Reader, logger *
 
 	cmds := []discord.ApplicationCommandCreate{
 		commands.AboutDefinition,
-		commands.SunBringerDefinition,
+		commands.StarBringerDefinition,
 		commands.ModerateDefinition,
 	}
 

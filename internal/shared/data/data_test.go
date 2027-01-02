@@ -47,8 +47,4 @@ func TestLoad(t *testing.T) {
 	if comp.ID != boost.ID || comp.Name != "boost" || !comp.Animated {
 		t.Errorf("unexpected ComponentEmoji: %+v", comp)
 	}
-
-	if len(d.Fab) < 2 {
-		t.Errorf("expected at least 2 fab products, got %d", len(d.Fab))
-	}
 }

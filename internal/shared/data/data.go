@@ -10,7 +10,6 @@ import (
 type Data struct {
 	Colors Colors
 	Emojis Emojis
-	Fab    Fab
 }
 
 func Load(dir string) (*Data, error) {
@@ -24,15 +23,9 @@ func Load(dir string) (*Data, error) {
 		return nil, err
 	}
 
-	fab, err := loadJSON[Fab](filepath.Join(dir, "fab.json"))
-	if err != nil {
-		return nil, err
-	}
-
 	return &Data{
 		Colors: colors,
 		Emojis: emojis,
-		Fab:    fab,
 	}, nil
 }
 

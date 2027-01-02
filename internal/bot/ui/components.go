@@ -11,42 +11,6 @@ import (
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
 )
 
-func FabComponents(appData *data.Data) ([]discord.LayoutComponent, error) {
-	engine := appData.Fab["engine_user_setings"]
-	ip := appData.Fab["internet_protocol"]
-
-	if engine.ProductURL == "" || engine.DocURL == "" || engine.ProductDesc == "" {
-		return nil, apperr.New("Fab configuration for 'engine_user_setings' is incomplete.")
-	}
-	if ip.ProductURL == "" || ip.DocURL == "" || ip.ProductDesc == "" {
-		return nil, apperr.New("Fab configuration for 'internet_protocol' is incomplete.")
-	}
-
-	fEmoji := appData.Emojis.Static.IconsF
-	dEmoji := appData.Emojis.Static.IconsD
-
-	engineRow := discord.NewActionRow(
-		discord.NewLinkButton("Engine User Settings", engine.ProductURL).WithEmoji(fEmoji.Component()),
-		discord.NewLinkButton("Documentation", engine.DocURL).WithEmoji(dEmoji.Component()),
-	)
-	ipRow := discord.NewActionRow(
-		discord.NewLinkButton("Internet Protocol", ip.ProductURL).WithEmoji(fEmoji.Component()),
-		discord.NewLinkButton("Documentation", ip.DocURL).WithEmoji(dEmoji.Component()),
-	)
-
-	container := discord.NewContainer(
-		discord.NewTextDisplay("### CHECK OUT MY FAB PRODUCTS"),
-		discord.NewSmallSeparator(),
-		engineRow,
-		discord.NewTextDisplay(engine.ProductDesc),
-		discord.NewSmallSeparator(),
-		ipRow,
-		discord.NewTextDisplay(ip.ProductDesc),
-	).WithAccentColor(appData.Colors.Green)
-
-	return []discord.LayoutComponent{container}, nil
-}
-
 func socialButtons(appData *data.Data, links model.Socials) (social, store []discord.ActionRowSubComponent) {
 	button := func(row []discord.ActionRowSubComponent, label, url, emojiName string) []discord.ActionRowSubComponent {
 		if url == "" {

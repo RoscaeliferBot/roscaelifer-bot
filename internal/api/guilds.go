@@ -23,6 +23,7 @@ type Discord interface {
 	GetChannel(channelID snowflake.ID, opts ...rest.RequestOpt) (discord.Channel, error)
 	GetCurrentApplication(opts ...rest.RequestOpt) (*discord.Application, error)
 	GetGlobalCommands(applicationID snowflake.ID, withLocalizations bool, opts ...rest.RequestOpt) ([]discord.ApplicationCommand, error)
+	GetCurrentUserGuilds(bearerToken string, before, after snowflake.ID, limit, shard int, withCounts bool, opts ...rest.RequestOpt) ([]discord.OAuth2Guild, error)
 }
 
 type GuildPath struct {

@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
+	"strconv"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/disgoorg/disgo/discord"
@@ -49,6 +51,29 @@ type commandSummary struct {
 
 type globalCommandsOutput struct {
 	Body []commandSummary
+}
+
+type inviteInput struct {
+	GuildID string `query:"guild_id" pattern:"^[0-9]{17,20}$" doc:"Optional Discord server ID to pre-select"`
+}
+
+type inviteOutput struct {
+	Body struct {
+		URL string `json:"url"`
+	}
+}
+
+func buildInviteURL(clientID uint64, guildID string) string {
+	q := url.Values{}
+	q.Set("client_id", strconv.FormatUint(clientID, 10))
+	q.Set("permissions", strconv.FormatInt(int64(discord.PermissionAdministrator), 10))
+	q.Set("integration_type", "0")
+	q.Set("scope", "bot applications.commands")
+	if guildID != "" {
+		q.Set("guild_id", guildID)
+		q.Set("disable_guild_select", "true")
+	}
+	return "https://discord.com/oauth2/authorize?" + q.Encode()
 }
 
 func (s *server) discordRESTError(ctx context.Context, err error) error {
@@ -288,5 +313,17 @@ func (s *server) registerPublic(api huma.API) {
 		}
 
 		return &globalCommandsOutput{Body: commands}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "bot-invite",
+		Method:      http.MethodGet,
+		Path:        "/invite",
+		Summary:     "Bot OAuth2 invite URL",
+		Tags:        []string{"public"},
+	}, func(_ context.Context, in *inviteInput) (*inviteOutput, error) {
+		out := &inviteOutput{}
+		out.Body.URL = buildInviteURL(s.cfg.DiscordClientID, in.GuildID)
+		return out, nil
 	})
 }

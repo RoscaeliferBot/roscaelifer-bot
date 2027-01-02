@@ -10,6 +10,7 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/oauth2"
 	"github.com/disgoorg/disgo/rest"
+	"github.com/disgoorg/snowflake/v2"
 
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/model"
 	"github.com/RoscaeliferBot/roscaelifer-bot/internal/shared/settings"
@@ -36,27 +37,88 @@ type userProfileOutput struct {
 }
 
 type userGuild struct {
-	ID    string  `json:"id"`
-	Name  string  `json:"name"`
-	Icon  *string `json:"icon,omitempty"`
-	Owner bool    `json:"owner"`
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	Icon       *string `json:"icon,omitempty"`
+	Owner      bool    `json:"owner"`
+	BotInGuild bool    `json:"bot_in_guild"`
 }
 
 type userGuildsOutput struct {
 	Body []userGuild
 }
 
-func filterManageableGuilds(guilds []discord.OAuth2Guild) []userGuild {
-	out := make([]userGuild, 0, len(guilds))
+func filterManageableGuilds(guilds []discord.OAuth2Guild) []discord.OAuth2Guild {
+	out := make([]discord.OAuth2Guild, 0, len(guilds))
 	for _, g := range guilds {
 		if !g.Owner && !g.Permissions.Has(discord.PermissionAdministrator) {
 			continue
 		}
+		out = append(out, g)
+	}
+	return out
+}
+
+func minMaxGuildID(guilds []discord.OAuth2Guild) (minID, maxID snowflake.ID) {
+	minID = guilds[0].ID
+	maxID = guilds[0].ID
+	for _, g := range guilds[1:] {
+		if g.ID < minID {
+			minID = g.ID
+		}
+		if g.ID > maxID {
+			maxID = g.ID
+		}
+	}
+	return minID, maxID
+}
+
+// botGuildIDsInRange fetches only the bot's guilds between minID and maxID (inclusive).
+func (s *server) botGuildIDsInRange(ctx context.Context, minID, maxID snowflake.ID) (map[snowflake.ID]struct{}, error) {
+	const pageLimit = 200
+	after := snowflake.ID(0)
+	if minID > 0 {
+		after = minID - 1
+	}
+
+	botIDs := make(map[snowflake.ID]struct{})
+	for {
+		page, err := s.discord.GetCurrentUserGuilds("", 0, after, pageLimit, 0, false, rest.WithCtx(ctx))
+		if err != nil {
+			return nil, err
+		}
+		if len(page) == 0 {
+			break
+		}
+
+		lastID := after
+		for _, g := range page {
+			if g.ID > lastID {
+				lastID = g.ID
+			}
+			if g.ID >= minID && g.ID <= maxID {
+				botIDs[g.ID] = struct{}{}
+			}
+		}
+
+		if len(page) < pageLimit || lastID >= maxID || lastID == after {
+			break
+		}
+		after = lastID
+	}
+	return botIDs, nil
+}
+
+func toUserGuilds(guilds []discord.OAuth2Guild, botGuildIDs map[snowflake.ID]struct{}) []userGuild {
+	out := make([]userGuild, 0, len(guilds))
+	for _, g := range guilds {
+		_, inGuild := botGuildIDs[g.ID]
 		out = append(out, userGuild{
-			ID:    strconv.FormatUint(uint64(g.ID), 10),
-			Name:  g.Name,
-			Icon:  g.Icon,
-			Owner: g.Owner,
+			ID:         strconv.FormatUint(uint64(g.ID), 10),
+			Name:       g.Name,
+			Icon:       g.Icon,
+			Owner:      g.Owner,
+			BotInGuild: inGuild,
 		})
 	}
 	return out
@@ -153,6 +215,17 @@ func (s *server) registerUsers(api huma.API) {
 			return nil, s.discordRESTError(ctx, err)
 		}
 
-		return &userGuildsOutput{Body: filterManageableGuilds(guilds)}, nil
+		manageable := filterManageableGuilds(guilds)
+		if len(manageable) == 0 {
+			return &userGuildsOutput{Body: []userGuild{}}, nil
+		}
+
+		minID, maxID := minMaxGuildID(manageable)
+		botGuildIDs, err := s.botGuildIDsInRange(ctx, minID, maxID)
+		if err != nil {
+			return nil, s.discordRESTError(ctx, err)
+		}
+
+		return &userGuildsOutput{Body: toUserGuilds(manageable, botGuildIDs)}, nil
 	})
 }
